@@ -1,0 +1,86 @@
+---
+import Plus from "@ant-design/icons-svg/inline-svg/outlined/plus.svg";
+import Arrow from "@ant-design/icons-svg/inline-svg/outlined/arrow-right.svg";
+
+const questions = [
+  {
+    title: "Что нужно для установки OnPager?",
+    answer: "Подготовьте Docker Compose, образы приложения, прокси и PostgreSQL, а также HTTPS-адрес и сертификат. Для связи с внешними мессенджерами и провайдером телефонии разрешите доступ к их адресам.",
+    page: "install", link: "Первая установка",
+  },
+  {
+    title: "Как проверить маршрут, никого не разбудив?",
+    answer: "Вставьте пример события с нужными метками в проверку роутинга. OnPager покажет назначенные сервисы и команды без отправки сообщений. Чтобы проверить доставку конкретному человеку, проведите отдельный учебный вызов.",
+    page: "catalog-preview", link: "Проверка маршрута",
+  },
+  {
+    title: "Что делать, если ночью отвечает другая команда?",
+    answer: "Привяжите рабочий календарь к цепочке эскалации и укажите, кому передавать вызовы в нерабочее время. Для ночной команды можно задать свой порядок действий.",
+    page: "off-hours", link: "Передача ночного вызова",
+  },
+  {
+    title: "Как увидеть свои смены в календаре?",
+    answer: "Создайте личную подписку по ссылке ICS или через CalDAV. В календаре будут видны дежурства во всех ваших командах. Чтобы изменить смену, откройте расписание в OnPager.",
+    page: "subscription", link: "Подписка на смены",
+  },
+  {
+    title: "Можно ли принять алерт прямо в чате?",
+    answer: "Да, в личном сообщении бота. Когда вы нажмёте «Принять», текущая эскалация остановится. В общем канале бот показывает карточку для всей команды, а принять такой алерт можно в OnPager.",
+    page: "bot", link: "Проверка связи с ботом",
+  },
+  {
+    title: "Можно ли управлять настройками из кода?",
+    answer: "Да. Используйте API или Terraform-провайдер onpager/onpager. Например, правила маршрутизации можно хранить в Git и проверять изменения вместе с командой.",
+    page: "api-access", link: "API и Terraform",
+  },
+];
+---
+
+<section id="faq" aria-labelledby="faq-title" class="wrap section">
+  <div>
+    <h2 id="faq-title">Частые вопросы</h2>
+    <a class="more" href="https://docs.onpager.ru/">Документация <Arrow aria-hidden="true" /></a>
+  </div>
+  <div>
+    {questions.map(({ title, answer, page, link }) => (
+      <details>
+        <summary>{title}<Plus aria-hidden="true" /></summary>
+        <p>{answer}</p>
+        <a class="more" href={"https://docs.onpager.ru/ru/" + page + ".html"}>{link}<Arrow aria-hidden="true" /></a>
+      </details>
+    ))}
+  </div>
+</section>
+
+<style>
+  .section {
+    display: grid;
+    grid-template-columns: 35% 61%;
+    gap: 4%;
+    border-top: 1px solid var(--line);
+  }
+  h2 { margin-bottom: 22px; }
+  details { border-bottom: 1px solid var(--line); }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 24px;
+    font-size: clamp(18px, 1.4vw, 21px);
+    font-weight: 700;
+    letter-spacing: -.024em;
+    list-style: none;
+  }
+  summary:hover, details[open] summary { color: var(--blue); }
+  summary::-webkit-details-marker { display: none; }
+  details[open] summary :global(svg) { transform: rotate(45deg); }
+  details p { margin-bottom: 14px; font-size: 16px; }
+  details a { margin-bottom: 22px; }
+  @media (max-width: 780px) {
+    .section { display: block; }
+    h2 { margin-bottom: 10px; }
+    details:first-child { margin-top: 16px; }
+    summary { font-size: 17px; padding-block: 19px; }
+  }
+</style>

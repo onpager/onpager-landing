@@ -1,0 +1,82 @@
+---
+import { siDiscord, siMattermost, siTelegram } from "simple-icons";
+
+const channels = [
+  { title: "Telegram", icon: siTelegram },
+  { title: "Пачка", logo: "/pachca.svg" },
+  { title: "Mattermost", icon: siMattermost },
+  { title: "Slack", logo: "/slack.svg" },
+  { title: "Discord", icon: siDiscord },
+];
+---
+
+<section class="channels" aria-labelledby="channels-title">
+  <div class="wrap">
+    <h2 id="channels-title">Оповещения в привычных мессенджерах</h2>
+    <ul>
+      {channels.map(({ title, icon, logo }) => (
+        <li>
+          {icon
+            ? <span aria-hidden="true" set:html={icon.svg} style={{ color: "#" + icon.hex }} />
+            : <img alt="" width="34" height="34" src={logo} />}
+          {title}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .channels {
+    text-align: center;
+    background: white;
+    padding: 38px 0 52px;
+    border-block: 1px solid var(--line);
+  }
+  h2 {
+    color: var(--muted);
+    font-size: 15px;
+    letter-spacing: 0;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  ul, li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 30px 0 0;
+    gap: 24px clamp(36px, 6vw, 95px);
+    flex-wrap: wrap;
+  }
+  li {
+    font-size: clamp(20px, 1.7vw, 25px);
+    letter-spacing: -0.045em;
+    font-weight: 780;
+    gap: 10px;
+  }
+  li span, li img {
+    width: 1.42em;
+    height: 1.42em;
+    display: flex;
+  }
+  li :global(svg) { width: 100%; height: 100%; }
+  li:last-child { font-weight: 800; }
+  @media (min-width: 941px) and (max-height: 830px) {
+    .channels { padding: 22px 0 26px; }
+    ul { margin-top: 20px; }
+  }
+  @media (max-width: 860px) {
+    ul { gap: 22px 30px; }
+    li { font-size: 18px; gap: 7px; }
+  }
+  @media (max-width: 680px) {
+    .channels { padding: 27px 0 32px; }
+    h2 { font-size: 14px; }
+    ul { margin-top: 21px; gap: 17px 22px; }
+    li { font-size: clamp(14px, 3.9vw, 18px); gap: 6px; }
+  }
+</style>

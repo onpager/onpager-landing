@@ -1,0 +1,216 @@
+---
+import Arrow from "@ant-design/icons-svg/inline-svg/outlined/arrow-right.svg";
+import Right from "@ant-design/icons-svg/inline-svg/outlined/right.svg";
+import Zoom from "@ant-design/icons-svg/inline-svg/outlined/zoom-in.svg";
+import Close from "@ant-design/icons-svg/inline-svg/outlined/close.svg";
+import Calendar from "@ant-design/icons-svg/inline-svg/outlined/calendar.svg";
+import Sync from "@ant-design/icons-svg/inline-svg/outlined/sync.svg";
+import Filter from "@ant-design/icons-svg/inline-svg/outlined/filter.svg";
+import Team from "@ant-design/icons-svg/inline-svg/outlined/team.svg";
+import History from "@ant-design/icons-svg/inline-svg/outlined/history.svg";
+import shifts from "../assets/shifts-layers.png";
+import polling from "../assets/poll-success.png";
+import suppression from "../assets/inhibition-preview.png";
+import response from "../assets/alert-history.png";
+import incident from "../assets/intro-timeline.png";
+
+const topics = [
+  {
+    title: "Расписания и замены", icon: Calendar,
+    description: "Коллега подменит вас на два часа? Укажите интервал замены. В это время вызовы получит он, а порядок следующих смен сохранится.",
+    link: "Как подменить дежурного", page: "override",
+    image: shifts, alt: "Итоговое расписание с подменой Ивана на Илью с 14 до 16 часов",
+  },
+  {
+    title: "Подавление лишних вызовов", icon: Filter,
+    description: "Если недоступен сервер, по нему могут сработать десятки проверок. Задайте правило, чтобы отложить вызовы по зависимым сервисам на этом узле.",
+    link: "Как связать алерты", page: "inhibition",
+    image: suppression, alt: "Проверка совпадения меток у алертов сервера и витрины",
+  },
+  {
+    title: "Резервный опрос Alertmanager", icon: Sync,
+    description: "Если вебхук потерялся, OnPager может забрать ещё активный алерт через API. Запоздалый вебхук по тому же срабатыванию обновит открытую карточку и сохранит ответ дежурного.",
+    link: "Как работает опрос", page: "polling",
+    image: polling, alt: "Состояние опроса Alertmanager, интервал и время последнего успешного обновления",
+  },
+  {
+    title: "История оповещений", icon: History,
+    description: "В карточке видно, кому ушло сообщение, кто принял алерт и когда подключились коллеги. По этой истории легко восстановить первые минуты сбоя.",
+    link: "Как проверить вызов", page: "alert-history",
+    image: response, alt: "Время сигнала, оповещения Марии, её ответа и приглашения второй команды",
+  },
+  {
+    title: "Координация инцидентов", icon: Team,
+    description: "Оплата снова работает, но часть заказов всё ещё ждёт подтверждения. Оставьте инцидент открытым, пока команда проверяет последствия. Запишите факты в общую хронологию.",
+    link: "Как вести инцидент", page: "intro-incident",
+    image: incident, alt: "В хронологии видно восстановление сервиса и 12 заказов, ожидающих подтверждения",
+  },
+];
+---
+
+<section class="section" id="features" aria-labelledby="features-title">
+  <div class="wrap">
+    <p class="eyebrow">Возможности</p>
+    <h2 id="features-title">От графика смен до разбора сбоя</h2>
+    <fieldset>
+      <legend>Посмотрите, как устроен OnPager</legend>
+      {topics.map(({ title, icon: Icon, description, link, page, image, alt }, index) => (
+        <div class="topic">
+          <input type="radio" name="feature" id={page} checked={index === 0} />
+          <label for={page}>
+            <Icon aria-hidden="true" />{title}<Right class="chevron" aria-hidden="true" />
+          </label>
+          <div class="explanation">
+            <p>{description}</p>
+            <a class="more" href={"https://docs.onpager.ru/ru/" + page + ".html"}>{link}<Arrow aria-hidden="true" /></a>
+          </div>
+          <a class="shot" href={image.src} aria-label={"Увеличить снимок. " + alt}>
+            <img src={image.src} alt={alt} width={image.width} height={image.height} loading="lazy" style={{ aspectRatio: image.width + " / " + image.height }} />
+            <span><Zoom aria-hidden="true" /></span>
+          </a>
+        </div>
+      ))}
+    </fieldset>
+    <dialog aria-label="Снимок интерфейса OnPager">
+      <form method="dialog"><button type="submit" class="button" aria-label="Закрыть" autofocus><Close aria-hidden="true" /></button></form>
+      <figure><div class="viewport"></div><figcaption></figcaption></figure>
+    </dialog>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll(".topic input").forEach((input) => {
+    input.addEventListener("change", () => {
+      const row = input.closest(".topic")!;
+      if (row.getBoundingClientRect().top < 0) row.scrollIntoView({ block: "start" });
+    });
+  });
+  const dialog = document.querySelector("dialog")!;
+  const caption = dialog.querySelector("figcaption")!;
+  document.querySelectorAll<HTMLAnchorElement>(".shot").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      const shot = link.querySelector("img")!;
+      dialog.querySelector(".viewport")!.replaceChildren(shot.cloneNode());
+      caption.textContent = shot.alt;
+      dialog.showModal();
+      dialog.querySelector(".viewport")!.scrollLeft = 0;
+    });
+  });
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+</script>
+
+<style>
+  .section { background: var(--pale); }
+  fieldset {
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+    position: relative;
+    margin-top: 48px;
+  }
+  legend, input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .topic { width: 40%; border-bottom: 1px solid #d6e0ef; }
+  .topic:first-of-type { border-top: 1px solid #d6e0ef; }
+  label {
+    font-size: clamp(18px, 1.48vw, 22px);
+    font-weight: 720;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    padding-block: 23px;
+    letter-spacing: -.03em;
+  }
+  .topic :global(.chevron) { width: 16px; height: 16px; margin-left: auto; }
+  input:focus-visible + label { outline: 3px solid #ff9700; outline-offset: 4px; }
+  input:checked + label, label:hover { color: var(--blue); }
+  input:checked + label { cursor: default; }
+  input:checked + label :global(.chevron) { visibility: hidden; }
+  .explanation, .shot { display: none; }
+  input:checked ~ .explanation { display: block; padding: 0 16px 27px 0; }
+  .explanation p { margin-bottom: 18px; font-size: 16px; }
+  input:checked ~ .shot {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 55%;
+    background:
+      radial-gradient(circle, #4a84e439 .8px, transparent 1px) center / 16px 16px,
+      linear-gradient(140deg, #dfebff, #d2e3ff);
+    border-radius: 24px;
+    padding: 4% 3%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: zoom-in;
+  }
+  .shot img {
+    object-fit: contain;
+    width: auto;
+    height: auto;
+    max-height: 100%;
+    border-radius: 9px;
+    box-shadow: 0 14px 30px #224b961f, 0 2px 6px #32529515;
+  }
+  .shot span {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    background: white;
+    position: absolute;
+    bottom: 14px;
+    right: 14px;
+    border-radius: 50%;
+    box-shadow: 0 2px 10px #224b9626;
+  }
+  dialog {
+    width: fit-content;
+    border: 0;
+    padding: 16px;
+    color: var(--ink);
+    border-radius: 18px;
+    max-width: 95vw;
+    max-height: 95dvh;
+  }
+  dialog::backdrop { background: #041434bf; }
+  :global(body:has(dialog[open])) { overflow: hidden; }
+  form { display: flex; justify-content: end; padding-bottom: 8px; }
+  button { padding: 0; width: 44px; min-height: 44px; }
+  figure :global(img) { max-height: 72dvh; width: auto; height: auto; margin: auto; object-fit: contain; }
+  .viewport { max-width: 90vw; overflow: auto; }
+  figcaption { margin-top: 12px; font-size: 14px; text-align: center; }
+  @media (max-width: 960px) {
+    label { font-size: 17px; gap: 10px; padding-block: 19px; }
+    .topic { width: 44%; }
+    input:checked ~ .shot { width: 52%; padding: 2%; }
+  }
+  @media (max-width: 780px) {
+    dialog { width: 95vw; }
+    .viewport { max-height: 65dvh; }
+    figure :global(img) { max-width: none; width: 760px; max-height: none; }
+    fieldset { margin-top: 28px; }
+    .topic { width: 100%; }
+    input:checked ~ .shot {
+      position: relative;
+      display: block;
+      width: 100%;
+      padding: 6%;
+      margin-bottom: 20px;
+      border-radius: 16px;
+    }
+    .shot img { width: 100%; height: auto; max-height: none; }
+    .shot span { width: 36px; height: 36px; right: 6px; bottom: 6px; }
+    .more { font-size: 15px; }
+    .explanation p { font-size: 15px; }
+  }
+</style>

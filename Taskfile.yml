@@ -1,0 +1,18 @@
+version: "3"
+
+env:
+  ASTRO_TELEMETRY_DISABLED: "1"
+
+tasks:
+  ui:setup:
+    cmds: [npm ci]
+  ui:build:
+    cmds: [npm run build]
+  ui:browser:
+    cmds: [npm test]
+  ui:check:
+    cmds:
+      - task: ui:build
+      - task: ui:browser
+  ui:dev:
+    cmds: [npm run dev -- --ignore-lock]

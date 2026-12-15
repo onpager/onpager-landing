@@ -1,0 +1,198 @@
+---
+import { siTelegram } from "simple-icons";
+import Phone from "@ant-design/icons-svg/inline-svg/outlined/phone.svg";
+import Team from "@ant-design/icons-svg/inline-svg/outlined/team.svg";
+import Check from "@ant-design/icons-svg/inline-svg/filled/check-circle.svg";
+import Replay from "@ant-design/icons-svg/inline-svg/outlined/reload.svg";
+---
+
+<section class="section wrap" id="demo" aria-labelledby="demo-title">
+  <div>
+    <p class="eyebrow">Как это работает</p>
+    <h2 id="demo-title">Сбой в 02:14.<br />Кто ответит?</h2>
+    <p class="description">
+      На этой смене дежурите вы. Alertmanager сообщил о&nbsp;сбое в&nbsp;оплате. OnPager сверился с&nbsp;расписанием и&nbsp;написал вам лично.
+    </p>
+    <ol aria-label="Пример эскалации">
+      <li><time>02:14</time>Личное сообщение в Telegram</li>
+      <li><time>02:19</time>Звонок дежурному</li>
+      <li><time>02:24</time>Вызов команды «Платежи»</li>
+    </ol>
+    <noscript><p>Если дежурный примет алерт, дальнейшая эскалация остановится. Иначе OnPager перейдёт к следующему шагу.</p></noscript>
+  </div>
+  <div class="simulator">
+    <div class="card">
+      <div aria-live="polite" aria-atomic="true">
+        <div data-state="message">
+          <div class="byline">
+            <span class="telegram" aria-hidden="true" set:html={siTelegram.svg}></span>
+            Telegram <time>02:14</time>
+          </div>
+          <h3>API оплаты недоступен</h3>
+          <p>Оплата картой не проходит. Примите алерт, чтобы взять его в работу, или пропустите вызов, чтобы увидеть следующий шаг.</p>
+        </div>
+        <div data-state="call" hidden>
+          <div class="byline"><Phone aria-hidden="true" />Звонок <time>02:19</time></div>
+          <h3>Прошло пять минут</h3>
+          <p>OnPager звонит на ваш номер. Ещё можно принять алерт в карточке, пока не подключились коллеги.</p>
+        </div>
+        <div data-state="team" hidden>
+          <div class="byline"><Team aria-hidden="true" />Команда <time>02:24</time></div>
+          <h3>Алерт принял Илья</h3>
+          <p>Через десять минут OnPager вызвал команду. Илья взял алерт в работу. В истории видно, кто ответил и когда.</p>
+        </div>
+        <div data-state="accepted" hidden>
+          <div class="byline success"><Check aria-hidden="true" />Подтвержден <time></time></div>
+          <h3>Вы приняли алерт</h3>
+          <p>OnPager остановил эскалацию. Коллеги видят, что вы уже занимаетесь сбоем. Вызывать команду не понадобилось.</p>
+        </div>
+      </div>
+      <div class="actions" hidden>
+        <button type="button" class="button primary" id="accept">Принять</button>
+        <button type="button" class="button" id="skip">Пропустить</button>
+        <button type="button" class="button" id="again" hidden><Replay aria-hidden="true" />Повторить</button>
+      </div>
+    </div>
+    <small>Демо без реальных сообщений и звонков</small>
+  </div>
+</section>
+
+<script>
+  const demo = document.querySelector("#demo")!;
+  const steps = demo.querySelectorAll("li");
+  const states = demo.querySelectorAll<HTMLElement>("[data-state]");
+  const accept = demo.querySelector<HTMLButtonElement>("#accept")!;
+  const skip = demo.querySelector<HTMLButtonElement>("#skip")!;
+  const again = demo.querySelector<HTMLButtonElement>("#again")!;
+  let step = 0;
+
+  function show(index: number, accepted = false) {
+    step = index;
+    const finished = accepted || step === 2;
+    const state = accepted ? "accepted" : ["message", "call", "team"][step];
+    if (accepted) {
+      demo.querySelector('[data-state="accepted"] time')!.textContent =
+        steps[step].querySelector("time")!.textContent;
+    }
+    states.forEach((card) => card.hidden = card.dataset.state !== state);
+    steps.forEach((item, i) => {
+      item.classList.toggle("reached", i <= step);
+      item.classList.toggle("answered", finished && i === step);
+      item.classList.toggle("cancelled", finished && i > step);
+      item.setAttribute("aria-current", i === step ? "step" : "false");
+    });
+    accept.hidden = skip.hidden = finished;
+    again.hidden = !finished;
+  }
+
+  accept.addEventListener("click", () => {
+    show(step, true);
+    again.focus({ preventScroll: true });
+  });
+  skip.addEventListener("click", () => {
+    show(step + 1);
+    (again.hidden ? accept : again).focus({ preventScroll: true });
+  });
+  again.addEventListener("click", () => {
+    show(0);
+    accept.focus({ preventScroll: true });
+  });
+  show(0);
+  demo.querySelector<HTMLElement>(".actions")!.hidden = false;
+</script>
+
+<style>
+  .section {
+    display: grid;
+    grid-template-columns: 41% 53%;
+    gap: 6%;
+    align-items: center;
+  }
+  .description { max-width: 430px; margin: 22px 0 29px; }
+  ol { margin: 0; padding: 0; list-style: none; }
+  li {
+    position: relative;
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    font-size: 16px;
+    padding-left: 30px;
+    color: var(--muted);
+    line-height: 1.4;
+    font-weight: 580;
+  }
+  li + li { margin-top: 21px; }
+  li::before, li + li::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    background: #d7dfef;
+  }
+  li::before {
+    border-radius: 50%;
+    width: 10px;
+    height: 10px;
+    left: 0;
+    box-shadow: 0 0 0 4px white;
+    z-index: 1;
+  }
+  li + li::after { width: 2px; top: -32px; bottom: 50%; }
+  li time { font-weight: 750; font-variant-numeric: tabular-nums; }
+  li.reached { color: var(--ink); }
+  li.reached::before, li.reached::after { background: var(--blue); }
+  li[aria-current="step"]::before { box-shadow: 0 0 0 5px #dfe9ff; }
+  li.answered::before { background: #098155; box-shadow: 0 0 0 5px #d6f7ee; }
+  li.cancelled { text-decoration: line-through; }
+  .simulator {
+    position: relative;
+    min-height: 442px;
+    padding: 52px 7% 66px;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(ellipse at 2% 110%, #3573ff8c 0%, transparent 62%),
+      radial-gradient(circle, #adc9ff24 .9px, transparent 1px) center / 18px 18px,
+      #10244f;
+    border-radius: 28px;
+  }
+  .card {
+    width: min(100%, 416px);
+    padding: 28px;
+    border-radius: 20px;
+    background: white;
+    box-shadow: 0 28px 44px #0e162a47, 0 16px 0 -7px #ffffff42, 0 32px 0 -15px #ffffff29;
+  }
+  .byline {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--blue);
+  }
+  .byline :global(svg) { width: 24px; height: 24px; display: block; }
+  .telegram { color: #26a5e4; }
+  .success { color: #04704a; }
+  .byline time { margin-left: auto; font-size: 14px; color: var(--muted); font-weight: 560; }
+  .card h3 { margin: 21px 0 8px; font-size: 23px; letter-spacing: -.042em; }
+  .card p { font-size: 15px; line-height: 1.55; min-height: 4.65em; }
+  .actions { margin-top: 24px; display: flex; gap: 10px; }
+  .button { flex: 1; padding-inline: 8px; font-size: 15px; min-height: 46px; }
+  small { position: absolute; bottom: 21px; color: #dde8ff; font-size: 13px; }
+  @media (max-width: 960px) {
+    .section { grid-template-columns: 43% 54%; gap: 3%; }
+    li { font-size: 15px; gap: 12px; padding-left: 23px; }
+    .card { padding: 22px; }
+    .card h3 { font-size: 20px; }
+  }
+  @media (max-width: 780px) {
+    .section { display: block; }
+    .description { max-width: 100%; }
+    .simulator { margin-top: 34px; min-height: auto; padding: 32px 5% 68px; border-radius: 20px; }
+    .card { padding: 20px 17px; }
+    .card p { min-height: 6.2em; }
+    .button { font-size: 14px; }
+    small { font-size: 12px; }
+    li { font-size: 14px; }
+  }
+</style>

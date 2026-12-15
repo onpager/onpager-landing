@@ -1,0 +1,81 @@
+---
+import Arrow from "@ant-design/icons-svg/inline-svg/outlined/arrow-up.svg";
+import Copy from "@ant-design/icons-svg/inline-svg/outlined/copy.svg";
+import Check from "@ant-design/icons-svg/inline-svg/outlined/check.svg";
+---
+
+<section id="contact" aria-labelledby="contact-title">
+  <div class="wrap">
+    <h2 id="contact-title">Обсудим ваши дежурства?</h2>
+    <p>Напишите, откуда приходят алерты и как вы вызываете дежурного. Подскажем, как настроить такой сценарий в&nbsp;OnPager.</p>
+    <div class="mail">
+      <a class="button" href="mailto:info@onpager.ru">
+        info@onpager.ru <Arrow class="external" aria-hidden="true" />
+      </a>
+      <button type="button" hidden aria-label="Скопировать адрес" title="Скопировать адрес">
+        <Copy aria-hidden="true" /><Check aria-hidden="true" />
+      </button>
+      <small role="status"></small>
+    </div>
+  </div>
+</section>
+
+<script>
+  const copy = document.querySelector<HTMLButtonElement>(".mail button")!;
+  const status = document.querySelector(".mail small")!;
+  let timer: number;
+  if (navigator.clipboard?.writeText) copy.hidden = false;
+  copy.addEventListener("click", async () => {
+    window.clearTimeout(timer);
+    try {
+      await navigator.clipboard.writeText("info@onpager.ru");
+      status.textContent = "Адрес скопирован";
+      copy.classList.add("copied");
+    } catch {
+      status.textContent = "Выделите и скопируйте адрес вручную";
+    }
+    timer = window.setTimeout(() => {
+      copy.classList.remove("copied");
+      status.textContent = "";
+    }, 3500);
+  });
+</script>
+
+<style>
+  section {
+    background: radial-gradient(ellipse at 75% 180%, #4088ff, transparent 70%), var(--blue);
+    text-align: center;
+    color: white;
+    padding-block: 86px;
+    position: relative;
+    overflow: hidden;
+  }
+  section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-radial-gradient(circle at center, transparent 0 55px, #fff2 56px, transparent 57px);
+    mask-image: radial-gradient(circle, transparent 260px, black 620px);
+  }
+  .wrap, .mail { position: relative; }
+  p { color: #eef4ff; max-width: 540px; margin: 22px auto 28px; }
+  .mail { display: inline-flex; gap: 12px; }
+  a { border: 0; font-size: 18px; }
+  button {
+    background: transparent;
+    border-radius: 12px;
+    border: 1px solid #ffffff85;
+    width: 54px;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+  }
+  button:hover { background: #fff2; }
+  button:not(.copied) :global(svg:last-child),
+  button.copied :global(svg:first-child) { display: none; }
+  small { position: absolute; top: calc(100% + 10px); width: 100%; }
+  @media (max-width: 680px) {
+    section { padding-block: 60px; }
+    a { font-size: 16px; padding-inline: 16px; }
+  }
+</style>

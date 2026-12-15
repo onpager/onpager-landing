@@ -1,0 +1,123 @@
+---
+import Mail from "@ant-design/icons-svg/inline-svg/outlined/mail.svg";
+import Menu from "@ant-design/icons-svg/inline-svg/outlined/menu.svg";
+import Close from "@ant-design/icons-svg/inline-svg/outlined/close.svg";
+
+const links = [
+  ["#demo", "Как это работает"],
+  ["#features", "Возможности"],
+  ["#integrations", "Интеграции"],
+  ["#faq", "Вопросы"],
+];
+---
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <img src="/favicon.svg" width="36" height="36" alt="" />OnPager
+    </a>
+    <button type="button" aria-controls="menu" aria-expanded="false" aria-label="Меню" hidden>
+      <Menu aria-hidden="true" /><Close aria-hidden="true" />
+    </button>
+    <nav id="menu" aria-label="Разделы сайта">
+      {links.map(([href, label]) => <a href={href}>{label}</a>)}
+    </nav>
+    <a class="button contact" href="#contact"><Mail aria-hidden="true" />Связаться</a>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector("header")!;
+  const toggle = header.querySelector("button")!;
+  const setOpen = (open: boolean) => toggle.setAttribute("aria-expanded", String(open));
+
+  toggle.hidden = false;
+  toggle.addEventListener("click", () => setOpen(toggle.ariaExpanded !== "true"));
+  document.addEventListener("click", (event) => {
+    if (!toggle.contains(event.target as Node)) setOpen(false);
+  });
+  document.addEventListener("focusin", (event) => {
+    if (!header.contains(event.target as Node)) setOpen(false);
+  });
+  header.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && toggle.ariaExpanded === "true") {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+</script>
+
+<style>
+  header {
+    position: relative;
+    z-index: 1;
+    background: white;
+    border-bottom: 1px solid var(--line);
+  }
+  .wrap, nav {
+    display: flex;
+    align-items: center;
+  }
+  .wrap {
+    min-height: 83px;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  nav {
+    gap: clamp(18px, 2.8vw, 44px);
+    font-size: 15px;
+    font-weight: 620;
+  }
+  nav a { padding-block: 12px; }
+  .contact {
+    order: 2;
+    font-size: 15px;
+    min-height: 44px;
+    padding-inline: 21px;
+    border: 1px solid #c9d3e6;
+    gap: 9px;
+  }
+  button { display: none; }
+  @media (max-width: 940px) {
+    .wrap { flex-wrap: wrap; min-height: 72px; gap: 10px; }
+    .contact { margin-left: auto; }
+    button:not([hidden]) {
+      order: 3;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      font-size: 21px;
+      color: var(--ink);
+      background: none;
+      border: 0;
+    }
+    button[aria-expanded="false"] :global(svg:last-child),
+    button[aria-expanded="true"] :global(svg:first-child),
+    .wrap:has([aria-expanded="false"]:not([hidden])) nav { display: none; }
+    nav {
+      order: 4;
+      width: 100%;
+      padding-block: 4px 12px;
+      gap: 0;
+      align-items: stretch;
+      flex-direction: column;
+    }
+    .wrap:has(button:not([hidden])) nav {
+      position: absolute;
+      inset: 100% 0 auto;
+      background: white;
+      box-shadow: 0 20px 24px #163c8014;
+      padding-inline: 6%;
+      border-bottom: 1px solid var(--line);
+    }
+    nav a { border-top: 1px solid var(--line); }
+  }
+  @media (max-width: 560px) {
+    .wrap { min-height: 66px; gap: 5px; }
+    .contact { padding: 0 13px; font-size: 14px; min-height: 40px; }
+    .contact :global(svg) { display: none; }
+    button { margin-right: -9px; }
+  }
+</style>
