@@ -1,0 +1,74 @@
+---
+import Site from "../layouts/Site.astro";
+import TopicHero from "../components/TopicHero.astro";
+import More from "../components/More.astro";
+import Sources from "../components/Sources.astro";
+import { securitySources } from "../sources";
+import Shield from "@ant-design/icons-svg/inline-svg/outlined/safety-certificate.svg";
+---
+<Site
+  title="Алерты безопасности из Wazuh, Elastic Security и Trivy — OnPager"
+  description="Направляйте срабатывания SIEM и сканеров уязвимостей владельцам сервисов. Примеры для Wazuh, OpenSearch, Elastic Security, Dependency-Track, Trivy и Grype."
+>
+  <TopicHero
+    subject="Информационная безопасность"
+    title="Алерты безопасности для владельцев сервисов"
+    intro="Сканер нашёл уязвимость в образе кассы. Передайте в OnPager метку сервиса. По ней система найдёт ответственную команду, а её правила определят, нужно ли вызвать дежурного прямо сейчас."
+    href="#tools" action="Выбрать систему безопасности"
+  >
+    <div class="paper">
+      <div class="head"><Shield aria-hidden="true" />Trivy · Проверка образа</div>
+      <h2>Уязвимость в образе кассы</h2>
+      <div class="labels"><code>service=checkout-training</code><code>scanner=trivy</code></div>
+      <dl>
+        <div><dt>Важность</dt><dd class="severity">Критическая</dd></div>
+        <div><dt>Владелец</dt><dd>Команда платежей</dd></div>
+        <div><dt>Первый вызов</dt><dd>Дежурный по расписанию</dd></div>
+      </dl>
+    </div>
+  </TopicHero>
+  <section class="section wrap" id="tools">
+    <div class="copy">
+      <p class="eyebrow">Инструкции по подключению</p>
+      <h2>Кто отправляет алерт?</h2>
+      <p>Wazuh, OpenSearch и Dependency-Track можно подключить через формат Grafana OnCall, а Kibana — через PagerDuty Events API v2. Для этих сценариев достаточно передать сообщения в OnPager. Устанавливать Grafana OnCall или регистрироваться в PagerDuty не требуется.</p>
+    </div>
+    <Sources sources={securitySources} />
+  </section>
+  <section class="tint">
+    <div class="section wrap">
+      <p class="eyebrow">Пример из CI/CD</p>
+      <h2>От срабатывания Trivy до исправления</h2>
+      <div class="notes">
+        <div>
+          <h3>Проверить получателя</h3>
+          <p>Укажите <code>service=checkout-training</code> в предпросмотре маршрута. Проверьте владельца до тестовой отправки. Реальный сигнал может вызвать дежурного.</p>
+          <More page="security-alerts">Проверить маршрут</More>
+        </div>
+        <div>
+          <h3>Собрать повторы</h3>
+          <p>После сканирования передайте <code>firing</code> через OnPager API. В примере ключ объединяет повторы по сервису, ветке и сканеру. После исправления отправьте <code>resolved</code> с тем же ключом.</p>
+          <More page="source-ci-security">Открыть скрипт для пайплайна</More>
+        </div>
+        <div>
+          <h3>Оценить влияние</h3>
+          <p>Проверку и исправление можно вести в алерте. Если затронуты данные клиентов или есть конкретная угроза бизнесу, откройте связанный инцидент и подключите нужные команды.</p>
+          <More href="/incident-management/">Работа с инцидентами</More>
+        </div>
+      </div>
+    </div>
+  </section>
+</Site>
+<style>
+  .head, .labels { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .head { color: var(--blue); font-weight: 720; font-size: 15px; }
+  .head svg { width: 23px; height: 23px; }
+  .paper h2 { font-size: clamp(22px, 2vw, 29px); margin-block: 18px; }
+  .labels code { color: #263d71; background: #eaf2ff; padding: 6px 10px; font-size: 13px; border-radius: 6px; overflow-wrap: anywhere; }
+  dl { margin: 20px 0 0; font-size: clamp(14px, 1.1vw, 16px); }
+  dl div { display: flex; align-items: baseline; gap: 5px 16px; flex-wrap: wrap; justify-content: space-between; border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; font-weight: 720; }
+  .severity { color: #b42436; }
+  .copy { max-width: 860px; }
+</style>

@@ -1,0 +1,43 @@
+---
+import More from "./More.astro";
+interface Props {
+  subject: string;
+  title: string;
+  intro: string;
+  action: string;
+  href: string;
+}
+const { subject, title, intro, action, href } = Astro.props;
+---
+<section class="hero" aria-labelledby="headline">
+  <div class="wrap section split">
+    <div class="copy">
+      <p class="eyebrow">{subject}</p>
+      <h1 id="headline">{title}</h1>
+      <p>{intro}</p>
+      <More href={href}>{action}</More>
+    </div>
+    <slot />
+  </div>
+</section>
+<style>
+  .hero {
+    background:
+      radial-gradient(ellipse at 86% 53%, #d7e6ffbd, transparent 51%),
+      linear-gradient(110deg, #fff, #f3f7ff);
+    border-bottom: 1px solid var(--line);
+  }
+  h1 {
+    font-size: clamp(38px, 4.15vw, 62px);
+    line-height: 1.09;
+    letter-spacing: -.05em;
+    font-weight: 790;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+  h1 + p { font-size: clamp(17px, 1.4vw, 20px); }
+  @media (max-width: 880px) {
+    h1 { font-size: clamp(34px, 8.5vw, 51px); }
+    .section { padding-block: 48px; }
+  }
+</style>

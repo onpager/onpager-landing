@@ -1,0 +1,9 @@
+---
+import Arrow from "@ant-design/icons-svg/inline-svg/outlined/arrow-right.svg";
+import { guide } from "../links";
+
+type Props = { page: string; href?: never } | { href: string; page?: never };
+const { page, href } = Astro.props;
+---
+
+<a class="more" href={page ? guide(page) : href}><slot /><Arrow aria-hidden="true" /></a>

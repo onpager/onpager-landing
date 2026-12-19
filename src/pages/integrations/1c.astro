@@ -1,0 +1,75 @@
+---
+import Site from "../../layouts/Site.astro";
+import TopicHero from "../../components/TopicHero.astro";
+import More from "../../components/More.astro";
+
+const event = {
+  version: "v1",
+  event_id: "44b34653-65f5-4e31-bd68-41c417892dbc",
+  dedup_key: "1c:training:orders-export",
+  status: "firing",
+  title: "1С не выгрузила заказы",
+  severity: "high",
+  occurred_at: "2026-12-17T10:14:00+05:00",
+  labels: { service: "checkout-training" },
+  annotations: { summary: "В очереди осталось 12 заказов" },
+};
+---
+<Site
+  title="Алерты из 1С и контроль регламентных заданий — OnPager"
+  description="Передайте ошибку обработки 1С в OnPager через API. Отслеживайте пропуски регламентных заданий через Heartbeat и потерю доступа к метрикам через Prometheus или vmalert."
+>
+  <TopicHero
+    subject="1С и OnPager"
+    title="Алерты из 1С и контроль заданий"
+    intro="Заказы остались в очереди. Если обработка 1С знает о сбое, она может вызвать дежурного через OnPager API. Если обмен вообще не запустился, пропуск обнаружит Heartbeat."
+    href="#choose" action="Выбрать способ подключения"
+  >
+    <div class="sample">
+      <h2>Пример события из 1С</h2>
+      <pre>{JSON.stringify(event, null, 2)}</pre>
+    </div>
+  </TopicHero>
+  <section class="section wrap" id="choose">
+    <p class="eyebrow">Три способа подключения</p>
+    <h2>Как вы узнаёте о сбое?</h2>
+    <div class="notes">
+      <div>
+        <h3>1С сообщает об ошибке</h3>
+        <p>Добавьте в обработку отправку POST с JSON на вебхук OnPager API. Передайте токен интеграции в заголовке Authorization. Укажите метку сервиса для выбора команды и отдельный ключ для каждой базы и задания.</p>
+        <More page="source-onpager">Пример сбоя и восстановления</More>
+      </div>
+      <div>
+        <h3>Задание пропустило запуск</h3>
+        <p>Заведите отдельный Heartbeat на каждое задание. После успешной выгрузки отправляйте сигнал. Для запуска каждые пять минут с допуском в две минуты задайте максимальный перерыв 420 секунд.</p>
+        <More page="source-heartbeat">Настроить контроль пропусков</More>
+      </div>
+      <div>
+        <h3>Перестали поступать метрики</h3>
+        <p>Если Prometheus уже опрашивает сервер 1С, настройте правило по <code>{'up{job="1c-training"} == 0'}</code> на две минуты. Оно покажет недоступность метрик. Сама база при этом может работать.</p>
+        <More page="source-prometheus">Правило Prometheus и vmalert</More>
+      </div>
+    </div>
+  </section>
+  <section class="tint">
+    <div class="section wrap split">
+      <div class="copy">
+        <p class="eyebrow">Восстановление обмена</p>
+        <h2>Как закрыть тот же алерт</h2>
+        <p>При следующей успешной выгрузке отправьте через OnPager API событие со статусом <code>resolved</code>, новым <code>event_id</code> и временем восстановления. Сохраните тот же <code>dedup_key</code>. При повторной доставке одного события оставьте исходный <code>event_id</code>.</p>
+        <p>У Heartbeat отсчёт начинается с первого принятого сигнала. После пропуска следующий успешный сигнал закроет алерт и начнёт новый отсчёт.</p>
+        <More page="webhook-result">Проверить приём</More>
+      </div>
+      <div class="paper copy">
+        <p class="eyebrow">Обмен в обратную сторону</p>
+        <h2>Из OnPager в 1С:ЗУП</h2>
+        <p>Выгружайте отчёты о дежурствах, вызовах и трудозатратах через API или из интерфейса. Для импорта понадобится обработка, которая читает формат OnPager. Документы и начисления создаются на стороне 1С.</p>
+        <More href="/reports/#export">Собрать запрос к API</More>
+      </div>
+    </div>
+  </section>
+</Site>
+<style>
+  .paper h2 { font-size: clamp(25px, 2vw, 32px); }
+  .sample pre { font-size: clamp(12px, 1.1vw, 14px); }
+</style>

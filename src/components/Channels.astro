@@ -1,5 +1,13 @@
 ---
-import { siDiscord, siMattermost, siTelegram } from "simple-icons";
+import { siDiscord, siMattermost, siTelegram, siGrafana, siPrometheus, siSentry } from "simple-icons";
+import Arrow from "@ant-design/icons-svg/inline-svg/outlined/arrow-right.svg";
+
+const sources = [
+  { title: "Grafana", icon: siGrafana },
+  { title: "Prometheus", icon: siPrometheus },
+  { title: "Zabbix" },
+  { title: "Sentry", icon: siSentry },
+];
 
 const channels = [
   { title: "Telegram", icon: siTelegram },
@@ -10,19 +18,34 @@ const channels = [
 ];
 ---
 
-<section class="channels" aria-labelledby="channels-title">
+<section class="channels" aria-label="Источники и каналы">
   <div class="wrap">
-    <h2 id="channels-title">Оповещения в привычных мессенджерах</h2>
-    <ul>
-      {channels.map(({ title, icon, logo }) => (
-        <li>
-          {icon
-            ? <span aria-hidden="true" set:html={icon.svg} style={{ color: "#" + icon.hex }} />
-            : <img alt="" width="34" height="34" src={logo} />}
-          {title}
-        </li>
-      ))}
-    </ul>
+    <div>
+      <h2><a href="/integrations/">Источники алертов <Arrow aria-hidden="true" /></a></h2>
+      <ul>
+        {sources.map(({ title, icon }) => (
+          <li>
+            {icon
+              ? <span aria-hidden="true" set:html={icon.svg} style={{ color: "#" + icon.hex }} />
+              : <span aria-hidden="true" class="zabbix">Z</span>}
+            {title}
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div>
+      <h2><a href="/escalations/">Оповещения для дежурных <Arrow aria-hidden="true" /></a></h2>
+      <ul>
+        {channels.map(({ title, icon, logo }) => (
+          <li>
+            {icon
+              ? <span aria-hidden="true" set:html={icon.svg} style={{ color: "#" + icon.hex }} />
+              : <img alt="" width="30" height="30" src={logo} />}
+            {title}
+          </li>
+        ))}
+      </ul>
+    </div>
   </div>
 </section>
 
@@ -30,9 +53,12 @@ const channels = [
   .channels {
     text-align: center;
     background: white;
-    padding: 38px 0 52px;
+    padding: 34px 0 40px;
     border-block: 1px solid var(--line);
   }
+  .wrap { display: grid; grid-template-columns: 46% 54%; }
+  .wrap > div:first-child { padding-right: 7%; border-right: 1px solid var(--line); }
+  .wrap > div:last-child { padding-left: 6%; }
   h2 {
     color: var(--muted);
     font-size: 15px;
@@ -40,7 +66,7 @@ const channels = [
     line-height: 1.4;
     font-weight: 600;
   }
-  ul, li {
+  a, ul, li {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -48,15 +74,26 @@ const channels = [
   ul {
     list-style: none;
     padding: 0;
-    margin: 30px 0 0;
-    gap: 24px clamp(36px, 6vw, 95px);
+    margin: 22px 0 0;
+    gap: 12px;
+    justify-content: space-between;
     flex-wrap: wrap;
   }
   li {
-    font-size: clamp(20px, 1.7vw, 25px);
+    font-size: clamp(15px, 1.35vw, 19px);
     letter-spacing: -0.045em;
     font-weight: 780;
-    gap: 10px;
+    gap: 7px;
+  }
+  a { gap: 6px; }
+  a :global(svg) { width: 15px; }
+  .zabbix {
+    background: #d40000;
+    font: 700 1em/1 Arial, sans-serif;
+    color: white;
+    border-radius: 2px;
+    justify-content: center;
+    align-items: center;
   }
   li span, li img {
     width: 1.42em;
@@ -66,17 +103,32 @@ const channels = [
   li :global(svg) { width: 100%; height: 100%; }
   li:last-child { font-weight: 800; }
   @media (min-width: 941px) and (max-height: 830px) {
-    .channels { padding: 22px 0 26px; }
-    ul { margin-top: 20px; }
+    .channels { padding: 24px 0 28px; }
+    ul { margin-top: 16px; }
   }
-  @media (max-width: 860px) {
-    ul { gap: 22px 30px; }
-    li { font-size: 18px; gap: 7px; }
+  @media (max-width: 1120px) {
+    .wrap { display: flex; flex-direction: column; gap: 24px; }
+    .wrap > div:first-child, .wrap > div:last-child { padding: 0; border: 0; }
+    .wrap > div { display: flex; align-items: center; }
+    ul { margin: 0; gap: 16px 3.2vw; }
+    h2 { flex: 0 0 28%; }
+    a { justify-content: flex-start; }
   }
-  @media (max-width: 680px) {
-    .channels { padding: 27px 0 32px; }
+  @media (max-width: 830px) {
+    .channels { padding: 26px 0 30px; }
+    .wrap > div { display: block; }
     h2 { font-size: 14px; }
-    ul { margin-top: 21px; gap: 17px 22px; }
-    li { font-size: clamp(14px, 3.9vw, 18px); gap: 6px; }
+    a, ul { justify-content: center; }
+    ul { margin-top: 14px; gap: 14px 22px; }
+    li { font-size: clamp(14px, 3.8vw, 18px); gap: 6px; }
+    .wrap > div:first-child ul {
+      display: grid;
+      grid-template-columns: repeat(2, max-content);
+      justify-items: start;
+      column-gap: 36px;
+    }
+  }
+  @media (min-width: 560px) and (max-width: 830px) {
+    .wrap > div:first-child ul { display: flex; column-gap: 22px; }
   }
 </style>

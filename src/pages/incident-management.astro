@@ -1,0 +1,93 @@
+---
+import Site from "../layouts/Site.astro";
+import TopicHero from "../components/TopicHero.astro";
+import More from "../components/More.astro";
+import Screenshot from "../components/Screenshot.astro";
+import impact from "../assets/incident-impact.png";
+---
+<Site
+  title="Управление инцидентами и оценка влияния на бизнес — OnPager"
+  description="Откройте инцидент вручную или свяжите его с алертами. Соберите команду, зафиксируйте периоды влияния на клиентов и восстановите ход событий для разбора."
+>
+  <TopicHero
+    subject="Инциденты в OnPager"
+    title="Управление инцидентами"
+    intro="Скорость оплаты вернулась в норму. Двенадцать покупателей всё ещё ждут подтверждения. Алерт уже закрыт, а команда продолжает работать с инцидентом, пока не проверит заказы."
+    action="Когда открывать инцидент" href="#decision"
+  >
+    <div class="paper">
+      <h2>Задержка оплаты</h2>
+      <ol>
+        <li><time>10:14</time><div><b>Покупатели ждут</b>Платежи проходят медленно</div></li>
+        <li><time>10:24</time><div><b>Алерт закрыт</b>Время ответа в норме</div></li>
+        <li><time>10:26</time><div><b>Инцидент открыт</b>12 заказов ещё в очереди</div></li>
+        <li><time>10:30</time><div><b>Очередь пуста</b>Все заказы подтверждены</div></li>
+      </ol>
+    </div>
+  </TopicHero>
+  <section class="section wrap" id="decision">
+    <p class="eyebrow">Работа с сигналами</p>
+    <h2>Алерт или инцидент?</h2>
+    <div class="notes">
+      <div>
+        <h3>Одна реплика из трёх упала</h3>
+        <p>Оставшиеся две справляются, клиенты получают ответы. Дежурный принимает технический алерт, подключает коллег и восстанавливает резерв. Всё это можно сделать в карточке алерта.</p>
+        <More page="alert-or-incident">Разобрать примеры</More>
+      </div>
+      <div>
+        <h3>Не подписывается договор</h3>
+        <p>Все метрики в норме, но клиент не может завершить сделку. Откройте инцидент вручную. Опишите, кому мешает сбой или чем он грозит бизнесу, и вызовите ответственных.</p>
+        <More page="create-incident">Открыть без алерта</More>
+      </div>
+      <div>
+        <h3>Пришло несколько алертов</h3>
+        <p>Свяжите их с одним инцидентом. Если конкретный сигнал надёжно указывает на срыв оплаты, для него можно настроить создание инцидента и группировку по правилу Workflow.</p>
+        <More page="workflow-incident">Настроить исключение</More>
+      </div>
+    </div>
+  </section>
+  <section class="tint">
+    <div class="section wrap split">
+      <div class="copy">
+        <p class="eyebrow">Влияние на клиентов</p>
+        <h2>19 минут задержки с перерывом</h2>
+        <p>В первый раз покупатели ждали с 10:14 до 10:30. С 10:36 до 10:39 задержка повторилась. Запишите два периода влияния в одном инциденте. Шесть минут нормальной работы останутся за пределами расчёта.</p>
+        <p>В хронологии сохраните, кто проверил заказы и как подтвердил восстановление. Уточнить границы влияния можно и после завершения инцидента.</p>
+        <div class="links"><More page="impact">Указать периоды</More><More page="review">Провести разбор</More></div>
+      </div>
+      <Screenshot image={impact} alt="Карточка инцидента с двумя периодами влияния на покупателей длительностью 16 и 3 минуты" />
+    </div>
+  </section>
+  <section class="section wrap">
+    <h2>Пока идёт расследование</h2>
+    <div class="notes">
+      <div>
+        <h3>Контроль ответа</h3>
+        <p>Для P1 вызовите владельца сервиса и через 10 минут без ответа подключите резерв. Через полчаса можно запросить статус в открытой карточке, даже если на вызов уже ответили.</p>
+        <More page="workflow-monitor">Настроить сроки</More>
+      </div>
+      <div>
+        <h3>Проверка гипотезы</h3>
+        <p>Попросите ИИ сопоставить время роста задержки с ошибками в логах. Проверьте вывод и добавьте подтверждённые факты в общую хронологию.</p>
+        <More href="/ai/">Посмотреть пример с ИИ</More>
+      </div>
+      <div>
+        <h3>Передача смены</h3>
+        <p>Если расследование продолжается к концу дежурства, передайте координацию коллеге. Зафиксируйте, что уже проверили и что нужно сделать дальше.</p>
+        <More page="incident-handover">Передать координацию</More>
+      </div>
+    </div>
+  </section>
+</Site>
+<style>
+  .paper h2 { font-size: 23px; letter-spacing: -.03em; }
+  ol { padding: 0; list-style: none; margin: 26px 0 0; font-size: clamp(14px, 1.25vw, 16px); }
+  li { display: flex; gap: 20px; color: var(--muted); line-height: 1.5; }
+  li:not(:last-child) div { padding-bottom: 20px; }
+  li:not(:last-child) time { border-right: 2px solid #dfe8ff; }
+  time { position: relative; font-weight: 720; font-variant-numeric: tabular-nums; padding-right: 18px; }
+  time::after { content: ""; position: absolute; width: 10px; height: 10px; border: 3px solid white; background: var(--blue); top: 3px; right: -9px; border-radius: 50%; }
+  li:last-child time { border-right: 2px solid transparent; }
+  li:nth-child(even) time::after { background: #00a27d; }
+  b { display: block; color: var(--ink); }
+</style>

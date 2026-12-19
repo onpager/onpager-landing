@@ -1,0 +1,75 @@
+---
+import Site from "../layouts/Site.astro";
+import TopicHero from "../components/TopicHero.astro";
+import More from "../components/More.astro";
+import Screenshot from "../components/Screenshot.astro";
+import result from "../assets/agent-result.png";
+---
+<Site
+  title="ИИ-агент для расследования алертов и инцидентов — OnPager"
+  description="Подключите свою языковую модель и разрешённые инструменты MCP. Сравнивайте метрики и логи из карточки OnPager, в треде бота или автоматически через Workflow."
+>
+  <TopicHero
+    subject="ИИ-агент OnPager"
+    title="Расследование алертов и инцидентов с ИИ"
+    intro="Платежи замедлились. Дежурный просит сопоставить задержку с ошибками до и после алерта. Модель проверяет доступные данные и предлагает, куда смотреть дальше."
+    action="Выбрать способ запуска" href="#start"
+  >
+    <div class="paper">
+      <h2>Проверка оплаты</h2>
+      <div class="chart">
+        <svg viewBox="0 0 360 96" role="img" aria-label="Пример изменения задержки в 14:32 с 10 до 90 миллисекунд">
+          <path d="M0 12H360 M0 48H360 M0 84H360" stroke="#e0e7f2" />
+          <path d="M0 83H180V12H360V96H0Z" fill="#ecf2ff" />
+          <path d="M0 83H180V12H360" fill="none" stroke="#1d4ed8" stroke-width="3" />
+          <circle cx="180" cy="12" r="6" fill="#1d4ed8" stroke="#fff" stroke-width="2" />
+        </svg>
+        <span>14:17</span><strong>14:32</strong><span>14:47</span>
+      </div>
+      <p>Задержка выросла с <b>10 до 90 мс</b>. В логах за этот интервал таймаутов нет.</p>
+      <p><b>Следующий шаг</b> — проверить длительность запросов к базе данных.</p>
+      <small>Учебный пример · Prometheus и Loki</small>
+    </div>
+  </TopicHero>
+  <section id="start" class="wrap section">
+    <p class="eyebrow">Сценарии расследования</p>
+    <h2>Где запустить проверку</h2>
+    <div class="notes">
+      <div>
+        <h3>В карточке</h3>
+        <p>В активном алерте или инциденте выберите сценарий. Результат ручного запуска в карточке видит только автор. Сверьте выводы с источниками и решите, что делать дальше.</p>
+        <More page="agent-run">Запуск расследования</More>
+      </div>
+      <div>
+        <h3>В чате команды</h3>
+        <p>Если администратор разрешил запуск в чате, ответьте на карточку бота в Telegram командой <code>/onpager ai</code>. В Slack используйте <code>@OnPager ai</code>. В зависимости от настроек бот пришлёт ссылку или добавит к ней краткий вывод.</p>
+        <More page="profile-commands">Доступ к командам бота</More>
+      </div>
+      <div>
+        <h3>По правилу Workflow</h3>
+        <p>Запускайте проверку при критическом алерте. При повторе симптома в течение 15 минут в той же области и с тем же сценарием правило может сослаться на первое расследование. Доступ к результату зависит от прав участника.</p>
+        <More page="agent-settings">Условия запуска и публикации</More>
+      </div>
+    </div>
+  </section>
+  <section class="tint">
+    <div class="section wrap split">
+      <div class="copy">
+        <p class="eyebrow">Доступ к данным</p>
+        <h2>Своя модель и инструменты MCP</h2>
+        <p>Подключите модель с поддержкой Chat Completions и вызова функций. Выберите её из списка поставщика или укажите идентификатор вручную. При проверке настроек OnPager может сверить модель со списком поставщика без отправки инструкции и запуска генерации.</p>
+        <p>Модель получает контекст из OnPager и результаты разрешённых инструментов. Для работы в закрытой сети разместите совместимую модель и серверы MCP внутри контура. Ограничьте источники, время работы, число вызовов и токенов.</p>
+        <div class="links"><More page="agent-settings">Настроить модель и MCP</More><More href="/incident-management/">Работа с инцидентом</More></div>
+      </div>
+      <Screenshot image={result} alt="В ответе видны наблюдения, интервал проверки и инструменты Grafana для Prometheus и Loki" />
+    </div>
+  </section>
+</Site>
+<style>
+  .paper h2 { font-size: 22px; }
+  .chart { display: flex; flex-wrap: wrap; justify-content: space-between; font-size: 14px; margin-block: 24px; color: var(--muted); }
+  .chart strong { color: var(--blue); }
+  .chart svg { width: 100%; height: auto; margin-bottom: 8px; }
+  .paper p { margin-top: 12px; font-size: 16px; }
+  small { display: block; margin-top: 20px; color: var(--muted); font-weight: 640; }
+</style>

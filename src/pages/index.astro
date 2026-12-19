@@ -1,72 +1,25 @@
 ---
-import "../style.css";
-import Header from "../components/Header.astro";
+import Site from "../layouts/Site.astro";
 import Hero from "../components/Hero.astro";
 import Channels from "../components/Channels.astro";
+import Schedule from "../components/Schedule.astro";
 import Demo from "../components/Demo.astro";
 import Features from "../components/Features.astro";
 import Integration from "../components/Integration.astro";
+import Investigations from "../components/Investigations.astro";
 import Questions from "../components/Questions.astro";
-import Contact from "../components/Contact.astro";
-
-const title = "OnPager — дежурства, оповещения и управление инцидентами";
-const description = "OnPager находит дежурного по расписанию, оповещает о сбое и подключает команду, если нет ответа. Для вашей инфраструктуры, с поддержкой мессенджеров и звонков.";
 ---
 
-<!doctype html>
-<html lang="ru" id="top">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={Astro.site} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#ffffff" />
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="ru_RU" />
-    <meta property="og:site_name" content="OnPager" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={Astro.site} />
-    <meta property="og:image" content={new URL("/preview.png", Astro.site)} />
-    <meta property="og:image:alt" content="OnPager. Алерты — тем, кто дежурит" />
-    <meta name="twitter:card" content="summary_large_image" />
-  </head>
-  <body>
-    <a class="skip button" href="#main">К содержанию</a>
-    <Header />
-    <main id="main">
-      <Hero />
-      <Channels />
-      <Demo />
-      <Features />
-      <Integration />
-      <Questions />
-      <Contact />
-    </main>
-    <footer class="wrap">
-      <a class="brand" href="#top">
-        <img src="/favicon.svg" width="30" height="30" alt="" />OnPager
-      </a>
-      <a href="https://docs.onpager.ru/">Документация</a>
-      <a href="mailto:info@onpager.ru">info@onpager.ru</a>
-    </footer>
-  </body>
-</html>
-
-<style>
-  footer {
-    display: flex;
-    align-items: center;
-    gap: 18px 34px;
-    flex-wrap: wrap;
-    padding-block: 36px;
-    font-weight: 620;
-    font-size: 15px;
-  }
-  footer .brand { margin-right: auto; font-size: 22px; }
-  @media (max-width: 600px) {
-    footer { flex-direction: column; align-items: start; }
-  }
-</style>
+<Site
+  title="OnPager — управление IT-инцидентами и дежурствами"
+  description="Расписания дежурств, оповещения и эскалация алертов из Grafana, Zabbix, Alertmanager и других систем. Расследования с ИИ и отчёты о вызовах. На ваших серверах."
+>
+  <Hero />
+  <Channels />
+  <Schedule />
+  <Demo />
+  <Features />
+  <Investigations />
+  <Integration />
+  <Questions />
+</Site>

@@ -1,0 +1,122 @@
+---
+import Calendar from "@ant-design/icons-svg/inline-svg/outlined/calendar.svg";
+import More from "./More.astro";
+
+const shifts = [
+  { time: "13:59", name: "Иван Морозов", note: "До начала замены" },
+  { time: "15:00", name: "Илья Серов", note: "Замена до 16:00" },
+  { time: "16:00", name: "Иван Морозов", note: "Замена закончилась" },
+];
+---
+
+<section id="schedule" class="tint" aria-labelledby="schedule-title">
+  <div class="section wrap split">
+    <div class="copy">
+      <p class="eyebrow">Расписание дежурств</p>
+      <h2 id="schedule-title">Кто получит алерт в&nbsp;середине смены?</h2>
+      <p>Иван дежурит с 09:00 до 18:00. На два часа его подменит Илья. Выберите время вызова и проверьте, кому напишет OnPager.</p>
+      <p>Замена действует только на выбранный интервал. Очередь следующих смен сохраняется.</p>
+      <div class="links">
+        <More href="/on-call/">Как устроены ротации</More>
+        <More href="/reports/">Отчёты и трудозатраты</More>
+      </div>
+    </div>
+    <div class="paper schedule">
+      <div class="head"><Calendar aria-hidden="true" />Платежи <span>3 ноября · Екатеринбург</span></div>
+      <div class="chart">
+        <div class="axis"><span>09:00</span><span>14:00</span><span>16:00</span><span>18:00</span></div>
+        <div class="shift"><div>Иван</div><div>Илья</div><div>Иван</div></div>
+      </div>
+      <fieldset>
+        <legend>Время алерта</legend>
+        {shifts.map(({ time, name, note }, i) => (
+          <div class="option">
+            <input id={"slot-" + i} type="radio" name="time" checked={i === 1} aria-describedby={"assignment-" + i} />
+            <label for={"slot-" + i}>{time}</label>
+            <div class="assignment" id={"assignment-" + i}>
+              <span class="initials" aria-hidden="true">{i === 1 ? "ИС" : "ИМ"}</span>
+              <div><strong>{name}</strong><small>{note}</small></div>
+            </div>
+          </div>
+        ))}
+      </fieldset>
+    </div>
+  </div>
+</section>
+<style>
+  .schedule { position: relative; font-variant-numeric: tabular-nums; }
+  .head, .assignment { display: flex; align-items: center; gap: 12px; }
+  .head { font-weight: 760; font-size: 19px; }
+  .head :global(svg) { color: var(--blue); }
+  .head span { font-size: 14px; color: var(--muted); font-weight: 600; margin-left: auto; }
+  .chart { margin: 32px 0; }
+  .axis, .shift { display: grid; grid-template-columns: 5fr 2fr 2fr; }
+  .axis { position: relative; color: var(--muted); font-size: 13px; font-weight: 650; margin-bottom: 10px; }
+  .axis span { width: max-content; }
+  .axis span:nth-child(2), .axis span:nth-child(3) { transform: translateX(-50%); }
+  .axis span:last-child { position: absolute; right: 0; }
+  .shift > div {
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    font-weight: 720;
+    background: #e4edff;
+    border: 1px solid #cbdbff;
+    color: var(--active);
+    height: 54px;
+    border-radius: 9px;
+  }
+  .shift div:nth-child(2) { background: #f0e9ff; color: #6830b8; border-color: #e4d6ff; }
+  .schedule:has(#slot-0:checked) .shift > div:first-child,
+  .schedule:has(#slot-2:checked) .shift > div:last-child { color: white; background: var(--blue); border-color: transparent; }
+  .schedule:has(#slot-1:checked) .shift > div:nth-child(2) { background: #7343c7; color: white; border-color: transparent; }
+  fieldset {
+    padding: 0 0 85px;
+    position: relative;
+    border: 0;
+    min-inline-size: 0;
+    display: flex;
+    gap: 10px;
+  }
+  legend { color: var(--muted); font-size: 14px; font-weight: 650; padding: 0 0 11px; }
+  .option { flex: 1; }
+  input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  label {
+    display: block;
+    text-align: center;
+    padding: 10px 0;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 10px;
+    border: 1px solid #ced9ef;
+  }
+  input:focus-visible + label { outline: 3px solid #ff9700; outline-offset: 3px; }
+  label:hover, input:checked + label { color: var(--blue); background: #edf4ff; border-color: var(--blue); }
+  input:checked + label { box-shadow: inset 0 0 0 1px var(--blue); }
+  .assignment { display: none; position: absolute; inset: auto 0 0; }
+  input:checked ~ .assignment { display: flex; }
+  .initials {
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    font-size: 16px;
+    font-weight: 760;
+    color: var(--active);
+    background: #e4edff;
+  }
+  .option:nth-of-type(2) .initials { background: #f0e9ff; color: #6830b8; }
+  strong { font-size: 19px; letter-spacing: -.025em; }
+  small { display: block; color: var(--muted); font-size: 14px; margin-top: 3px; }
+  @media (max-width: 560px) {
+    .head { font-size: 16px; gap: 6px; flex-wrap: wrap; }
+    .head span { font-size: 12px; }
+    .axis { font-size: 11px; }
+    .chart { margin: 22px 0; }
+    .shift > div { height: 42px; font-size: 13px; }
+    fieldset { gap: 7px; padding-bottom: 72px; }
+    strong { font-size: 17px; }
+  }
+</style>

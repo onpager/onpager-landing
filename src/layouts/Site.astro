@@ -1,0 +1,94 @@
+---
+import "../style.css";
+import Header from "../components/Header.astro";
+import Contact from "../components/Contact.astro";
+import Lightbox from "../components/Lightbox.astro";
+import { sections, resources } from "../links";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const home = Astro.url.pathname === "/";
+---
+
+<!doctype html>
+<html lang="ru" id="top">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:site_name" content="OnPager" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL("/preview.png", Astro.site)} />
+    <meta property="og:image:alt" content="OnPager. Алерты — тем, кто дежурит" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip button" href="#main">К содержанию</a>
+    <Header />
+    <main id="main">
+      <slot />
+      <Contact />
+    </main>
+    <footer class="wrap">
+      <div>
+        <a class="brand" href={home ? "#top" : "/"}>
+          <img src="/favicon.svg" width="30" height="30" alt="" />OnPager
+        </a>
+        <a href="mailto:info@onpager.ru">info@onpager.ru</a>
+      </div>
+      <div>
+        <strong>Продукт</strong>
+        {sections.map(([url, name]) => <a href={url}>{name}</a>)}
+      </div>
+      <div>
+        <strong>Сценарии</strong>
+        {resources.map(([url, name]) => <a href={url}>{name}</a>)}
+      </div>
+      <div>
+        <strong>Материалы</strong>
+        <a href="https://docs.onpager.ru/">Документация</a>
+        <a href="/#demo">Демо вызова</a>
+        <a href={home ? "#faq" : "/#faq"}>Частые вопросы</a>
+      </div>
+    </footer>
+    <Lightbox />
+  </body>
+</html>
+
+<style>
+  footer {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1.2fr 1fr;
+    gap: 24px;
+    padding-block: 52px;
+    font-weight: 620;
+    font-size: 15px;
+  }
+  footer div { display: flex; flex-direction: column; align-items: start; }
+  footer .brand { font-size: 23px; margin-bottom: 6px; }
+  footer strong { margin-bottom: 12px; }
+  footer a { padding-block: 6px; }
+  footer a:not(.brand):not(:hover) { color: var(--text); }
+  @media (max-width: 840px) {
+    footer { grid-template-columns: 1fr 1fr; gap: 22px 14px; font-size: 14px; }
+  }
+  @media (max-width: 460px) {
+    footer { padding-block: 36px; }
+    footer div:first-child, footer div:last-child { grid-column: 1 / -1; }
+    footer div:last-child { flex-flow: row wrap; gap: 2px 18px; }
+    footer div:last-child strong { display: none; }
+  }
+</style>

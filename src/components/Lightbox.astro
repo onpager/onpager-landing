@@ -1,0 +1,53 @@
+---
+import Close from "@ant-design/icons-svg/inline-svg/outlined/close.svg";
+---
+
+  <dialog aria-label="Снимок интерфейса OnPager">
+    <form method="dialog"><button type="submit" class="button" aria-label="Закрыть" autofocus><Close aria-hidden="true" /></button></form>
+    <figure><div class="viewport"></div><figcaption></figcaption></figure>
+  </dialog>
+
+<script>
+  const dialog = document.querySelector("dialog")!;
+  const caption = dialog.querySelector("figcaption")!;
+  document.querySelectorAll<HTMLAnchorElement>(".shot").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      const shot = link.querySelector("img")!;
+      const full = shot.cloneNode() as HTMLImageElement;
+      full.loading = "eager";
+      dialog.querySelector(".viewport")!.replaceChildren(full);
+      caption.textContent = shot.alt;
+      dialog.showModal();
+      dialog.querySelector(".viewport")!.scrollLeft = 0;
+    });
+  });
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+</script>
+
+<style>
+  dialog {
+    width: fit-content;
+    border: 0;
+    padding: 16px;
+    color: var(--ink);
+    border-radius: 18px;
+    max-width: 95vw;
+    max-height: 95dvh;
+  }
+  dialog::backdrop { background: #041434bf; }
+  :global(body:has(dialog[open])) { overflow: hidden; }
+  form { display: flex; justify-content: end; padding-bottom: 8px; }
+  button { padding: 0; width: 44px; min-height: 44px; }
+  figure :global(img) { max-height: 72dvh; width: auto; height: auto; margin: auto; object-fit: contain; }
+  .viewport { max-width: 90vw; overflow: auto; }
+  figcaption { margin-top: 12px; font-size: 14px; text-align: center; }
+  @media (max-width: 780px) {
+    dialog { width: 95vw; }
+    .viewport { max-height: 65dvh; }
+    figure :global(img) { max-width: none; width: 760px; max-height: none; }
+  }
+</style>

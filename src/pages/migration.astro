@@ -1,0 +1,104 @@
+---
+import Site from "../layouts/Site.astro";
+import TopicHero from "../components/TopicHero.astro";
+import More from "../components/More.astro";
+import Arrow from "@ant-design/icons-svg/inline-svg/outlined/arrow-down.svg";
+---
+<Site
+  title="Миграция с Grafana OnCall и PagerDuty в OnPager"
+  description="Переведите одну команду в OnPager, сохранив правила мониторинга. Подключите совместимый формат вебхука, проверьте маршрутизацию, повторы и восстановление."
+>
+  <TopicHero
+    subject="Переход в OnPager"
+    title="Миграция с Grafana OnCall и PagerDuty"
+    intro="Начните с одной команды. Если в алертах уже есть метки сервиса или команды, направьте события на общий вебхук и настройте маршрутизацию в OnPager. Если меток нет, их можно добавить в адрес получателя."
+    href="#pilot" action="Как проверить переход"
+  >
+    <div class="paper">
+      <h2>Два контакта в Grafana</h2>
+      <div class="pair">
+        <div>Платежи<code>?team=payments</code></div>
+        <div>Инфраструктура<code>?team=infra</code></div>
+      </div>
+      <div class="pair"><Arrow aria-hidden="true" /><Arrow aria-hidden="true" /></div>
+      <strong>Одна интеграция Grafana Alerting</strong>
+      <div class="pair"><Arrow aria-hidden="true" /><Arrow aria-hidden="true" /></div>
+      <div class="pair">
+        <div>Дежурный платежей</div>
+        <div>Дежурный инфраструктуры</div>
+      </div>
+      <p>Пример с правилами по метке <code>team</code> и отдельным расписанием каждой команды.</p>
+    </div>
+  </TopicHero>
+  <section class="section wrap">
+    <h2>Что можно сохранить</h2>
+    <div class="notes">
+      <div>
+        <h3>Grafana OnCall</h3>
+        <p>Найдите отправителя и подключите Grafana Alerting или Alertmanager напрямую. Если приложение уже собирает Formatted Webhook, выберите формат Grafana OnCall. Шаблоны Jinja нужно заменить на стороне отправителя.</p>
+        <More page="migrate-grafana-oncall">Переход с Grafana OnCall</More>
+      </div>
+      <div>
+        <h3>PagerDuty</h3>
+        <p>Для Events API v2 нужна возможность изменить полный адрес приёма и ключ. Передайте токен OnPager в <code>routing_key</code> или <code>X-Routing-Key</code>. Если доступна только смена ключа, выберите другой формат отправителя.</p>
+        <More page="migrate-pagerduty">Переход с PagerDuty</More>
+      </div>
+      <div>
+        <h3>Разные адреса команд</h3>
+        <p>Сохраните существующие контакты, добавив <code>?team=payments</code> и <code>?team=infra</code> к общему адресу. Один токен подходит для доверенных отправителей одного формата. Для независимой смены токенов разделите интеграции.</p>
+        <More page="source-address">Метки в адресе</More>
+      </div>
+    </div>
+  </section>
+  <section class="tint" id="pilot">
+    <div class="wrap section">
+      <p class="eyebrow">Пилотный запуск</p>
+      <h2>Проверка на одной команде</h2>
+      <div class="notes">
+        <div>
+          <h3>1. Подготовьте дежурство</h3>
+          <p>При смене адреса расписания, настройки и история автоматически не переносятся. Задайте смены, замены, условия подавления и цепочки эскалации. Проверьте получателя до и после передачи смены.</p>
+          <More href="/on-call/">Как настроить график</More>
+        </div>
+        <div>
+          <h3>2. Проверьте доставку</h3>
+          <p>Просмотрите назначения. Ограничьте получателей и автоматизации для теста. Отправьте сбой, повтор и восстановление. Проверьте, что дежурный получил вызов, а все события попали в одну карточку.</p>
+          <More page="team-test">Провести учебный вызов</More>
+        </div>
+        <div>
+          <h3>3. Переключите маршрут</h3>
+          <p>Сохраните старые настройки. Дождитесь закрытия активных алертов по прежнему адресу. Переключите отправителя и проверьте, что обе системы не вызывают людей одновременно.</p>
+          <More page="webhook-result">Сверить результат приёма</More>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section wrap split">
+    <div class="copy">
+      <h2>Почему алерт ушёл другой команде?</h2>
+      <p>Параметр URL добавляет только отсутствующую метку. Если в самом алерте уже есть <code>team=infra</code>, добавление <code>?team=payments</code> её не изменит. Даже пустое значение сохранится.</p>
+      <p>При опросе API Alertmanager параметры вебхука недоступны. Если от них зависит выбор команды, используйте только вебхуки с отправкой восстановления.</p>
+      <More page="chain">Предпросмотр маршрута</More>
+    </div>
+    <div class="paper copy">
+      <p class="eyebrow">Откат</p>
+      <h2>Как вернуться к прежней схеме</h2>
+      <p>Для новых событий верните старый адрес вместе с ключом. Для уже открытых алертов отправляйте восстановление туда, где они появились. Сохраняйте ключ сбоя и весь набор параметров URL при повторах и восстановлении.</p>
+      <More href="/integrations/">Все способы подключения</More>
+    </div>
+  </section>
+</Site>
+<style>
+  .paper h2 { font-size: clamp(22px, 2vw, 29px); }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; text-align: center; }
+  .pair:first-of-type { margin-top: 25px; }
+  .pair div { background: #edf3ff; border: 1px solid #d5e4ff; border-radius: 12px; padding: 14px 5px; font-size: clamp(14px, 1.15vw, 16px); font-weight: 720; overflow-wrap: anywhere; }
+  .pair code { display: block; font-size: .92em; font-weight: 500; color: var(--active); margin-top: 6px; }
+  .pair svg { margin: 10px auto; color: var(--blue); }
+  strong { display: block; background: var(--blue); padding: 14px; text-align: center; border-radius: 12px; color: white; }
+  .paper:not(.copy) p { font-size: 15px; margin-top: 20px; }
+  @media (max-width: 380px) {
+    .pair { gap: 6px; }
+    .pair div { font-size: 12px; padding-inline: 2px; }
+  }
+</style>

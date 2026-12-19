@@ -1,0 +1,108 @@
+---
+import Site from "../../layouts/Site.astro";
+import More from "../../components/More.astro";
+import Sources from "../../components/Sources.astro";
+import Search from "@ant-design/icons-svg/inline-svg/outlined/search.svg";
+import { sourceGroups } from "../../sources";
+---
+<Site
+  title="Интеграции OnPager с Grafana, Alertmanager, Zabbix и 1С"
+  description="Подключите мониторинг, облака, системы безопасности и 1С. Найдите инструкцию по отправителю и настройте маршрутизацию алертов по меткам для нескольких команд."
+>
+  <div class="tint">
+    <div class="wrap section">
+      <div class="copy">
+        <p class="eyebrow">Источники алертов</p>
+        <h1>Интеграции OnPager</h1>
+        <p>Один вебхук Grafana или Alertmanager может обслуживать несколько команд. Выберите систему, которая отправляет запрос в OnPager, и откройте инструкцию по подключению.</p>
+        <More href="#routing">Как распределить алерты по командам</More>
+      </div>
+      <div class="filter" role="search" hidden>
+        <div class="field">
+          <Search aria-hidden="true" />
+          <input type="search" aria-label="Поиск интеграций" placeholder="Например, Wazuh или 1С" autocomplete="off" />
+          <button type="button" hidden>Сбросить</button>
+        </div>
+        <p role="status"></p>
+      </div>
+      <div id="catalog">
+        {sourceGroups.map(({ name, sources }) => (
+          <section><h2>{name}</h2><Sources sources={sources} /></section>
+        ))}
+      </div>
+      <div class="links">
+        <More page="intake">Все способы подключения</More>
+        <More href="/security-alerts/">Алерты безопасности</More>
+        <More href="/integrations/1c/">Сценарии для 1С</More>
+        <More href="/migration/">Как перейти в OnPager</More>
+      </div>
+    </div>
+  </div>
+  <section class="section wrap" id="routing">
+    <p class="eyebrow">Маршрутизация алертов</p>
+    <h2>Одна интеграция для нескольких команд</h2>
+    <div class="notes">
+      <div>
+        <h3>По метке сервиса</h3>
+        <p>Настройте совпадение по <code>service=payment-api</code>. Алерт получит команда, которая отвечает за сервис. При смене владельца обновите каталог OnPager, адрес вебхука останется прежним.</p>
+        <More page="catalog-routing">Связать метку с каталогом</More>
+      </div>
+      <div>
+        <h3>По нескольким условиям</h3>
+        <p>Если в том же сигнале есть <code>team=infra</code> и сработало правило инфраструктуры, алерт увидят обе команды. Каждая отдельно задаёт условия запуска и порядок вызова дежурных.</p>
+        <More page="routing-match">Проверить назначения</More>
+      </div>
+      <div>
+        <h3>По адресу получателя</h3>
+        <p>Если у команд уже есть разные контакты в Grafana, добавьте к адресу одного из них <code>?team=payments</code>. OnPager подставит метку, только когда она отсутствует в сигнале.</p>
+        <More page="source-address">Передать метку в адресе</More>
+      </div>
+    </div>
+  </section>
+</Site>
+
+<script>
+  const filter = document.querySelector<HTMLElement>(".filter")!;
+  const input = filter.querySelector("input")!;
+  const clear = filter.querySelector("button")!;
+  const status = filter.querySelector("p")!;
+  const groups = document.querySelectorAll<HTMLElement>("#catalog section");
+  const normalize = (value: string) => value.toLowerCase().replace(/ё/g, "е").replace(/1с/g, "1c").replace(/[^а-яa-z0-9]/g, "");
+  function update() {
+    const query = normalize(input.value);
+    let count = 0;
+    for (const group of groups) {
+      const title = group.querySelector("h2")!.textContent;
+      let matched = 0;
+      for (const row of group.querySelectorAll("li")) {
+        row.hidden = !normalize([title, row.textContent, row.dataset.keywords].join(" ")).includes(query);
+        if (!row.hidden) matched++;
+      }
+      group.hidden = !matched;
+      count += matched;
+    }
+    clear.hidden = !input.value;
+    status.textContent = count ? "Найдено инструкций — " + count : "Совпадений нет. Попробуйте название отправителя или сбросьте поиск.";
+  }
+  input.addEventListener("input", update);
+  clear.addEventListener("click", () => { input.value = ""; update(); input.focus(); });
+  filter.hidden = false;
+  update();
+</script>
+
+<style>
+  .copy { max-width: 790px; }
+  h1 { font-size: clamp(34px, 5vw, 70px); letter-spacing: -.05em; line-height: 1.09; }
+  .filter { margin: 38px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 32px; }
+  .field { width: min(100%, 610px); display: flex; align-items: center; padding-inline: 16px; gap: 12px; background: white; border-radius: 14px; border: 1px solid #b7c8e8; }
+  .field:focus-within { outline: 2px solid var(--blue); }
+  input { font: inherit; border: none; padding: 17px 0; min-width: 0; width: 100%; color: var(--ink); }
+  input:focus { outline: none; }
+  input::placeholder { color: var(--muted); }
+  input::-webkit-search-cancel-button { display: none; }
+  button { border: none; background: none; font-size: 14px; padding: 12px 0; color: var(--blue); font-weight: 720; }
+  .filter p { font-size: 15px; }
+  #catalog section { margin-top: 48px; }
+  #catalog h2 { font-size: clamp(25px, 2.25vw, 33px); }
+  .links { display: flex; flex-wrap: wrap; gap: 14px 36px; margin-top: 38px; }
+</style>

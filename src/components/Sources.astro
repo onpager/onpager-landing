@@ -1,0 +1,27 @@
+---
+import Arrow from "@ant-design/icons-svg/inline-svg/outlined/arrow-up.svg";
+import { guide } from "../links";
+import type { Source } from "../sources";
+
+interface Props { sources: Source[] }
+const { sources } = Astro.props;
+---
+<ul>
+  {sources.map(({ title, detail, topic, keywords }) => (
+    <li data-keywords={keywords ?? ""}>
+      <a href={guide(topic)}>
+        <h3>{title}<Arrow class="external" aria-hidden="true" /></h3>
+        <p>{detail}</p>
+      </a>
+    </li>
+  ))}
+</ul>
+<style>
+  ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; list-style: none; margin: 24px 0 0; padding: 0; }
+  a { display: block; background: white; border: 1px solid #d5e0f6; border-radius: 17px; padding: clamp(20px, 2.1vw, 32px); height: 100%; }
+  h3 { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: clamp(19px, 1.65vw, 23px); letter-spacing: -.03em; overflow-wrap: anywhere; }
+  a:hover { border-color: #9ab5f8; box-shadow: 0 8px 18px #3a61ad0d; }
+  svg { color: var(--blue); }
+  p { margin-top: 10px; font-size: 16px; }
+  @media (max-width: 760px) { ul { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+</style>

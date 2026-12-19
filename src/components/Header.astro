@@ -3,24 +3,24 @@ import Mail from "@ant-design/icons-svg/inline-svg/outlined/mail.svg";
 import Menu from "@ant-design/icons-svg/inline-svg/outlined/menu.svg";
 import Close from "@ant-design/icons-svg/inline-svg/outlined/close.svg";
 
-const links = [
-  ["#demo", "Как это работает"],
-  ["#features", "Возможности"],
-  ["#integrations", "Интеграции"],
-  ["#faq", "Вопросы"],
-];
+import { sections } from "../links";
+
+const home = Astro.url.pathname === "/";
+const links = [[home ? "#features" : "/#features", "Возможности"], ...sections];
 ---
 
 <header>
   <div class="wrap">
-    <a class="brand" href="#top">
+    <a class="brand" href={home ? "#top" : "/"}>
       <img src="/favicon.svg" width="36" height="36" alt="" />OnPager
     </a>
     <button type="button" aria-controls="menu" aria-expanded="false" aria-label="Меню" hidden>
       <Menu aria-hidden="true" /><Close aria-hidden="true" />
     </button>
     <nav id="menu" aria-label="Разделы сайта">
-      {links.map(([href, label]) => <a href={href}>{label}</a>)}
+      {links.map(([href, label]) => (
+        <a href={href} aria-current={Astro.url.pathname === href ? "page" : undefined}>{label}</a>
+      ))}
     </nav>
     <a class="button contact" href="#contact"><Mail aria-hidden="true" />Связаться</a>
   </div>
@@ -64,11 +64,16 @@ const links = [
     gap: 24px;
   }
   nav {
-    gap: clamp(18px, 2.8vw, 44px);
+    gap: clamp(16px, 2.35vw, 38px);
     font-size: 15px;
     font-weight: 620;
   }
-  nav a { padding-block: 12px; }
+  nav a { padding-block: 12px; white-space: nowrap; }
+  nav a[aria-current] { color: var(--blue); font-weight: 760; }
+  @media (min-width: 1041px) and (max-width: 1250px) {
+    nav { font-size: 14px; gap: 16px; }
+    .wrap { gap: 12px; }
+  }
   .contact {
     order: 2;
     font-size: 15px;
@@ -78,7 +83,7 @@ const links = [
     gap: 9px;
   }
   button { display: none; }
-  @media (max-width: 940px) {
+  @media (max-width: 1040px) {
     .wrap { flex-wrap: wrap; min-height: 72px; gap: 10px; }
     .contact { margin-left: auto; }
     button:not([hidden]) {

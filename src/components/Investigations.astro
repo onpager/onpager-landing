@@ -1,0 +1,48 @@
+---
+import Arrow from "@ant-design/icons-svg/inline-svg/outlined/arrow-right.svg";
+import Screenshot from "./Screenshot.astro";
+import result from "../assets/agent-result.png";
+---
+
+<section class="investigations" id="ai" aria-labelledby="ai-title">
+  <div class="wrap section split">
+    <div class="copy">
+      <p class="eyebrow">Расследования с ИИ</p>
+      <h2 id="ai-title">Что изменилось перед сбоем?</h2>
+      <p>Попросите ИИ сопоставить метрики и логи. В ответе дежурный увидит наблюдения, интервал проверки и следующий шаг. Запустить расследование можно из карточки, в чате или по правилу.</p>
+      <p>Вы выбираете модель, в том числе локальную, и разрешаете ей читать нужные данные через MCP.</p>
+      <a class="button" href="/ai/">Как работает расследование <Arrow aria-hidden="true" /></a>
+    </div>
+    <div class="example">
+      <p>Пример из карточки алерта</p>
+      <blockquote>«Сравни задержку оплаты и ошибки за 15 минут до и после сигнала»</blockquote>
+      <p>Задержка выросла <strong>с 10 до 90 мс</strong>. Таймаутов в логах нет. ИИ предлагает проверить длительность запросов к базе данных.</p>
+      <Screenshot image={result} alt="Задержка выросла с 10 до 90 мс. В логах нет таймаутов. Модель предлагает проверить запросы к базе данных." />
+      <p>Источники в примере — Prometheus и Loki через Grafana</p>
+    </div>
+  </div>
+</section>
+<style>
+  .investigations {
+    color: white;
+    background:
+      radial-gradient(ellipse at 87% 90%, #2254b4aa, transparent 55%),
+      radial-gradient(circle, #6996ff24 .9px, transparent 1px) center / 21px 21px, #10244f;
+  }
+  .eyebrow { color: #a4caff; }
+  p { color: #dee9ff; }
+  .example p { font-size: 15px; }
+  .example strong { color: white; }
+  blockquote { margin: 15px 0 24px; font-size: clamp(19px, 1.65vw, 24px); line-height: 1.4; font-weight: 680; letter-spacing: -.024em; text-wrap: balance; }
+  .example :global(.shot) {
+    background: #d3e2ff14;
+    border: 1px solid #e6efff33;
+    margin-block: 14px;
+    padding: 8% 4%;
+  }
+  .example :global(.shot span) { color: var(--ink); }
+  @media (max-width: 560px) {
+    .button { font-size: 14px; padding-inline: 12px; }
+    .example p { font-size: 14px; }
+  }
+</style>

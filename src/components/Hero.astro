@@ -10,8 +10,7 @@ import pager from "../assets/pager.webp";
       <p class="badge"><span></span>Дежурства и инциденты в вашем контуре</p>
       <h1 id="headline">Алерты — тем,<br /><em>кто дежурит</em></h1>
       <p class="lead">
-        OnPager находит дежурного по&nbsp;расписанию и&nbsp;пишет ему в&nbsp;мессенджер.
-        Если ответа&nbsp;нет, звонит и&nbsp;подключает команду.
+        OnPager находит дежурного по&nbsp;расписанию с&nbsp;учётом замен. Сначала пишет лично, а&nbsp;если ответа нет, звонит и&nbsp;подключает команду.
       </p>
       <div class="actions">
         <a class="button primary" href="#demo"><Play aria-hidden="true" />Смотреть демо</a>
@@ -81,7 +80,7 @@ import pager from "../assets/pager.webp";
   }
   em { font-style: normal; color: var(--blue); }
   .lead {
-    max-width: min(96%, 26em);
+    max-width: min(96%, 25em);
     text-wrap: balance;
     font-weight: 500;
     color: #43516c;

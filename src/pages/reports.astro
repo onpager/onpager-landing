@@ -1,0 +1,135 @@
+---
+import Site from "../layouts/Site.astro";
+import TopicHero from "../components/TopicHero.astro";
+import More from "../components/More.astro";
+import Screenshot from "../components/Screenshot.astro";
+import history from "../assets/workload-history.png";
+
+const request = `POST /v1/workload-reports
+{
+  "from_date": "2026-11-06",
+  "to_date": "2026-11-07",
+  "timezone": "Asia/Yekaterinburg",
+  "country": "RU"
+}`;
+---
+<Site
+  title="Отчёты о дежурствах и трудозатратах, выгрузка по API — OnPager"
+  description="Сверьте часы дежурств с учётом подмен, вызовы и время работы над алертами и инцидентами. Выгружайте данные организации в CSV, JSON и XML из интерфейса или через API."
+>
+  <TopicHero
+    subject="Аналитика OnPager"
+    title="Отчёты о дежурствах и трудозатратах"
+    intro="Сколько часов человек дежурил, сколько раз его вызывали и сколько времени ушло на разбор? Сверьте эти показатели отдельно по каждому сотруднику, команде и организации."
+    action="Собрать пример запроса к API" href="#export"
+  >
+    <div class="paper shift">
+      <h2>Ночная смена Анны</h2>
+      <div class="bar">Основная смена <b>12 ч</b></div>
+      <div class="bar extra">Подмена коллеги <b>2 ч</b></div>
+      <div class="axis"><span>20:00</span><span>00:00</span><span>04:00</span><span>08:00</span></div>
+      <p>С 06:00 до 08:00 Анна одновременно дежурила в двух расписаниях. Эти часы учтены один раз.</p>
+      <div class="total">В отчёте за два дня <strong>12 ч</strong></div>
+    </div>
+  </TopicHero>
+  <section class="section wrap">
+    <h2>Из чего складывается нагрузка</h2>
+    <div class="notes">
+      <div>
+        <h3>Дежурства</h3>
+        <p>Откройте день сотрудника и проверьте, как основные смены, замены и пересечения повлияли на итог. В отчёте команды учитывается период членства сотрудника в ней.</p>
+        <More href="/on-call/">Как устроены расписания</More>
+      </div>
+      <div>
+        <h3>Вызовы</h3>
+        <p>Разверните дневные итоги и посмотрите, кого вызывали по алертам и инцидентам. Сравните людей с одинаковой длительностью смен, чтобы понять, на кого приходится больше вызовов.</p>
+        <More page="workload-report">Проверить расчёт</More>
+      </div>
+      <div>
+        <h3>Трудозатраты</h3>
+        <p>Сотрудник сам отмечает потраченное время в алерте или инциденте. Если они связаны, запишите работу один раз. В отчёте можно проверить как сумму, так и каждую запись.</p>
+        <More page="alert-card">Записать время</More>
+      </div>
+    </div>
+  </section>
+  <section class="tint">
+    <div class="section wrap split">
+      <div class="copy">
+        <p class="eyebrow">История отчётов</p>
+        <h2>Что изменилось после сверки?</h2>
+        <p>Сотрудник добавил пропущенную запись за прошлый месяц. Пересчитайте отчёт и сравните две версии. Исходный отчёт сохранится по прежней ссылке.</p>
+        <p>Для сверки выберите от 1 до 31 завершённого дня, часовой пояс и страну календаря. Обе граничные даты входят в период.</p>
+        <More page="workload-report">Сопоставить две версии</More>
+      </div>
+      <Screenshot image={history} alt="История сформированных отчётов о дежурствах, вызовах и трудозатратах с выбором версий для сравнения" />
+    </div>
+  </section>
+  <section class="section wrap split" id="export">
+    <div class="copy">
+      <p class="eyebrow">CSV · JSON · XML</p>
+      <h2>Выгрузка из интерфейса и через API</h2>
+      <p>Скачайте файл в разделе «Аналитика» или настройте обмен через сервисный аккаунт с правом <code>workload_reports.export</code>. Выгрузка охватывает всю организацию, включая сотрудников без команды. Фильтр на экране её не ограничивает.</p>
+      <p>CSV удобно проверить в таблице. Для загрузки JSON или XML в 1С:ЗУП понадобится обработка на стороне 1С.</p>
+      <p>В примере подставьте вместо <code>{'{id}'}</code> идентификатор из ответа на первый запрос. Чтобы скачать те же данные повторно, достаточно повторить GET.</p>
+      <div class="links"><More page="workload-export">Состав файла</More><More page="api-access">Доступ к API</More><More href="/integrations/1c/">Алерты из 1С</More></div>
+    </div>
+    <div class="sample">
+      <h3>Пример выгрузки</h3>
+      <pre>{request}</pre>
+      <div class="controls" hidden>
+        <label>Формат
+          <select id="format">
+            <option value="json">JSON</option>
+            <option value="csv">CSV</option>
+            <option value="xml">XML</option>
+          </select>
+        </label>
+        <label>Состав файла
+          <select id="contents">
+            <option value="duties">Дежурства и вызовы</option>
+            <option value="all">Все разделы</option>
+            <option value="worklogs">Только трудозатраты</option>
+          </select>
+        </label>
+      </div>
+      <output for="format contents"><code>{'GET /v1/workload-reports/{id}/export?format=json'}</code></output>
+      <p>Пример меняется локально. Запросы к серверу не отправляются.</p>
+    </div>
+  </section>
+</Site>
+
+<script>
+  const format = document.querySelector<HTMLSelectElement>("#format")!;
+  const contents = document.querySelector<HTMLSelectElement>("#contents")!;
+  const example = document.querySelector<HTMLElement>("#export output code")!;
+  const controls = document.querySelector<HTMLElement>("#export .controls")!;
+  function updateExample() {
+    const params = new URLSearchParams({ format: format.value });
+    if (contents.value !== "duties") params.set("include_worklogs", "true");
+    if (contents.value === "worklogs") params.set("worklogs_only", "true");
+    example.textContent = "GET /v1/workload-reports/{id}/export?" + params;
+  }
+  controls.addEventListener("change", updateExample);
+  controls.hidden = false;
+  updateExample();
+</script>
+
+<style>
+  .shift h2 { font-size: 23px; margin-bottom: 25px; }
+  .bar, .axis, .total { display: flex; justify-content: space-between; align-items: center; }
+  .bar { position: relative; font-weight: 680; padding-bottom: 17px; font-size: 15px; }
+  .bar::before, .bar::after { content: ""; height: 9px; border-radius: 6px; position: absolute; inset: auto 0 0; background: #e8eefb; }
+  .bar::after { background: var(--blue); }
+  .extra { margin-top: 16px; }
+  .extra::after { left: 83.3333%; background: #00a780; }
+  .axis { color: var(--muted); font-size: 13px; margin: 8px 0 20px; }
+  .shift p { font-size: 16px; }
+  .total { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 16px; font-weight: 660; }
+  .total strong { color: var(--blue); font-size: 26px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px; padding: 18px 0; border-top: 1px solid #ffffff3d; }
+  label { display: grid; flex: auto; gap: 8px; font-size: 14px; }
+  select { border-radius: 7px; background: white; color: var(--ink); padding: 8px; font: inherit; font-size: 16px; font-weight: 640; min-height: 44px; cursor: pointer; }
+  output { display: block; }
+  output code { color: #89ead4; }
+  .sample p { font-size: 14px; }
+</style>

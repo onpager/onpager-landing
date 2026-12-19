@@ -4,14 +4,29 @@ import Phone from "@ant-design/icons-svg/inline-svg/outlined/phone.svg";
 import Team from "@ant-design/icons-svg/inline-svg/outlined/team.svg";
 import Check from "@ant-design/icons-svg/inline-svg/filled/check-circle.svg";
 import Replay from "@ant-design/icons-svg/inline-svg/outlined/reload.svg";
+import More from "./More.astro";
+
+interface Props { standalone?: boolean }
+const { standalone = false } = Astro.props;
 ---
 
 <section class="section wrap" id="demo" aria-labelledby="demo-title">
   <div>
-    <p class="eyebrow">Как это работает</p>
-    <h2 id="demo-title">Сбой в 02:14.<br />Кто ответит?</h2>
+    {standalone ? (
+      <>
+        <p class="eyebrow">Оповещение дежурных</p>
+        <h1 id="demo-title">Эскалация алертов в OnPager</h1>
+      </>
+    ) : (
+      <>
+        <p class="eyebrow">Демо эскалации алертов</p>
+        <h2 id="demo-title">Сбой в 02:14.<br />Кто ответит?</h2>
+      </>
+    )}
     <p class="description">
-      На этой смене дежурите вы. Alertmanager сообщил о&nbsp;сбое в&nbsp;оплате. OnPager сверился с&nbsp;расписанием и&nbsp;написал вам лично.
+      {standalone
+        ? "Команда даёт вам десять минут на ответ. В вашем профиле настроен звонок через пять минут после сообщения. Проверьте, что произойдёт, если пропустить вызов."
+        : "Сегодня дежурите вы. Alertmanager сообщил о сбое в оплате. OnPager сверился с расписанием и написал вам лично."}
     </p>
     <ol aria-label="Пример эскалации">
       <li><time>02:14</time>Личное сообщение в Telegram</li>
@@ -19,6 +34,9 @@ import Replay from "@ant-design/icons-svg/inline-svg/outlined/reload.svg";
       <li><time>02:24</time>Вызов команды «Платежи»</li>
     </ol>
     <noscript><p>Если дежурный примет алерт, дальнейшая эскалация остановится. Иначе OnPager перейдёт к следующему шагу.</p></noscript>
+    {standalone
+      ? <More href="#rules">Как настроить эту цепочку</More>
+      : <More href="/escalations/">Как настроить эскалацию</More>}
   </div>
   <div class="simulator">
     <div class="card">
@@ -44,7 +62,7 @@ import Replay from "@ant-design/icons-svg/inline-svg/outlined/reload.svg";
         <div data-state="accepted" hidden>
           <div class="byline success"><Check aria-hidden="true" />Подтвержден <time></time></div>
           <h3>Вы приняли алерт</h3>
-          <p>OnPager остановил эскалацию. Коллеги видят, что вы уже занимаетесь сбоем. Вызывать команду не понадобилось.</p>
+          <p></p>
         </div>
       </div>
       <div class="actions" hidden>
@@ -73,6 +91,9 @@ import Replay from "@ant-design/icons-svg/inline-svg/outlined/reload.svg";
     if (accepted) {
       demo.querySelector('[data-state="accepted"] time')!.textContent =
         steps[step].querySelector("time")!.textContent;
+      demo.querySelector('[data-state="accepted"] p')!.textContent = step === 0
+        ? "OnPager остановил эскалацию. Вы ответили в Telegram, поэтому звонок и вызов команды отменены."
+        : "Звонок уже начался. Вы приняли алерт в карточке, и OnPager отменил вызов всей команды.";
     }
     states.forEach((card) => card.hidden = card.dataset.state !== state);
     steps.forEach((item, i) => {
@@ -109,6 +130,8 @@ import Replay from "@ant-design/icons-svg/inline-svg/outlined/reload.svg";
     align-items: center;
   }
   .description { max-width: 430px; margin: 22px 0 29px; }
+  h1 { font-size: clamp(40px, 4.5vw, 65px); line-height: 1.08; letter-spacing: -.05em; text-wrap: balance; }
+  .section :global(.more) { margin-top: 28px; }
   ol { margin: 0; padding: 0; list-style: none; }
   li {
     position: relative;
